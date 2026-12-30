@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#b3542c" />
+<title>Situational Phrasebook</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --panel-bg: #ffffff;
+    --text: #2a2723;
+    --text-dim: #6b665e;
+    --border: #ddd6c9;
+    --accent: #b3542c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 0 16px 60px; }
+
+  header.hero {
+    background: linear-gradient(135deg, #2a2723, #4a3b2e);
+    color: #fff;
+    padding: 26px 16px;
+    margin-bottom: 20px;
+  }
+  .hero-inner { max-width: 1000px; margin: 0 auto; }
+  .hero-inner .eyebrow { opacity: 0.7; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 4px; }
+  .hero-inner h1 { margin: 0; font-size: 26px; }
+  .hero-inner .sub { margin: 6px 0 0; opacity: 0.85; font-size: 13.5px; }
+
+  .toolbar { position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .toolbar-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  #search { flex: 1; min-width: 180px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--panel-bg); color: var(--text-dim);
+    border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  .chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .chip.accent.active { background: var(--accent); border-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+  section.situation { margin-bottom: 30px; }
+  section.situation h2 { font-size: 17px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .situation-count { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+
+  .phrase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .phrase-card {
+    background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; position: relative;
+  }
+  .phrase-text { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .phrase-roman { font-size: 13px; color: var(--accent); margin-bottom: 6px; }
+  .phrase-en { font-size: 13.5px; color: var(--text-dim); line-height: 1.4; }
+  .phrase-en.quiz-hidden { filter: blur(5px); cursor: pointer; user-select: none; }
+  .phrase-actions { display: flex; gap: 6px; margin-top: 10px; }
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--bg); border-radius: 6px;
+    padding: 4px 8px; font-size: 13px; cursor: pointer; line-height: 1;
+  }
+  .icon-btn.fav.active { background: #fdf1e8; border-color: var(--accent); color: var(--accent); }
+  .icon-btn.speak:active { background: var(--accent); color: #fff; }
+
+  #empty-state { text-align: center; color: var(--text-dim); padding: 40px 0; font-size: 14px; }
+  .fineprint { color: var(--text-dim); font-size: 11.5px; margin: 4px 0 0; }
+  .lang-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  button.chip { font-family: inherit; }
+  #voice-note { background: #fdf1e8; border: 1px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 16px; }
+  .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Situational phrasebook</p>
+    <h1 id="title"></h1>
+    <p class="sub" id="blurb"></p>
+    <p class="sub">Tap 🔊 to hear a phrase, ⭐ to save a favorite.</p>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="lang-row" id="lang-chips"></div>
+    <div class="toolbar-row">
+      <input id="search" type="search" />
+      <button class="chip accent" id="fav-toggle">⭐ Favorites only</button>
+      <button class="chip" id="quiz-toggle">🙈 Quiz mode (hide English)</button>
+      <button class="chip" id="speaker-toggle" hidden></button>
+    </div>
+    <div class="chips" id="situation-chips"></div>
+  </div>
+
+  <div id="voice-note" role="status" hidden></div>
+  <div id="content"></div>
+  <div id="empty-state" hidden>No phrases match your search/filters.</div>
+</main>
+
+<script>
+// To add a language: create languages/xx.js calling registerLanguage({...}),
+// then add a <script src> line for it below. Favorites are stored by position,
+// so append new phrases at the end of a situation.
+const LANGUAGES = [];
+function registerLanguage(lang) { LANGUAGES.push(lang); }
+</script>
+<script src="languages/zh.js"></script>
+<script src="languages/ms.js"></script>
+<script src="languages/th.js"></script>
+<script src="languages/ja.js"></script>
+<script src="languages/vi.js"></script>
+<script src="languages/id.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
